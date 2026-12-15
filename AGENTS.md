@@ -1,11 +1,11 @@
 # AGENTS.md - Development Guidelines
 
-This is a Hugo-based static blog site (Grav万有引力). Use these guidelines when working on this repository.
+This is a Hugo-based static blog site (Grav万有引力, https://grav.cn), deployed to GitHub Pages via Actions on push to `main`. Use these guidelines when working on this repository.
 
 ## Build Commands
 
 ```bash
-# Install Hugo Extended (required for SCSS/SASS processing)
+# Install Hugo Extended 0.128.0 (required for SCSS/SASS processing; matches CI)
 wget -O hugo.deb https://github.com/gohugoio/hugo/releases/download/v0.128.0/hugo_extended_0.128.0_linux-amd64.deb
 sudo dpkg -i hugo.deb
 
@@ -15,158 +15,83 @@ hugo server
 # Build production site (minified)
 hugo --minify
 
-# Build with specific environment
-HUGO_ENVIRONMENT=production hugo --minify
-
 # Preview drafts
 hugo server --buildDrafts
-
-# Generate new content
-hugo new content/posts/new-post.md
 ```
 
-## Theme Development
+Note: `hugo` is not installed in this environment by default; verify with `command -v hugo` before relying on it.
 
-```bash
-# Theme uses npm/webpack for assets
-cd themes/minimo_local
-npm install
-npm run build        # Production webpack build
-npm run watch        # Watch mode for development
-```
+## Site Configuration (config.yml)
 
-## Testing & Validation
-
-```bash
-# Check Hugo configuration
-hugo config
-
-# Validate site structure
-hugo --validate
-
-# Check for broken links (after building)
-hugo --minify && find public -name "*.html" -exec grep -l "http" {} \; | xargs -I {} sh -c 'lynx -dump -listfew {} 2>/dev/null || echo "Install lynx for link checking"'
-
-# Lint Markdown content
-# Install markdownlint: npm -g markdownlint-cli
-markdownlint content/
-
-# Lint YAML front matter
-# Use yamlint or similar tool on content files
-```
-
-## Code Style Guidelines
-
-### Hugo Front Matter (YAML)
-
-```yaml
----
-date: 2017-09-27T10:00:00+06:00
-lastmod: 2018-05-24T02:10:00+06:00
-title: Menus Setup Guide
-authors: ["Jneeee"]
-draft: false
-description: Brief description for SEO and previews
-slug: menus  # URL slug override
-toc: true    # Enable table of contents
-menu:
-  sidebar:
-    name: Menus
-    parent: docs
-type: page   # or "post"
-series: xxx  # content series
-tags:
-  - menus
-categories:
-  - features
----
-```
-
-**Rules:**
-- Always use ISO 8601 timestamps with timezone offset
-- Use `lastmod` when updating existing content
-- Keep `draft: false` for published content
-- Use Chinese categories and tags for Chinese posts
-- Use `slug` instead of title in URL for Chinese content
-
-### Markdown Content
-
-- Use Chinese punctuation for Chinese content (`，`, `。`, `！`, `？`)
-- Use English punctuation for English content
-- Maximum line width: 120 characters
-- Use fenced code blocks with language tags
-- Include code comments explaining complex logic
-- Use relative links for internal content: `[Link Text]({{</* ref "path" */}})`
-
-### Hugo Templates
-
-- Follow Go template syntax: `{{ .Title }}`, `{{ range .Pages }}`
-- Use Hugo shortcodes for reusable components
-- Templates are in `themes/minimo_local/layouts/`
-- Template file extensions: `.html` only
-- Template functions: `where`, `first`, `sort`, `groupBy`, etc.
-
-### Naming Conventions
-
-- Content files: kebab-case (e.g., `my-new-post.md`)
-- Taxonomies: lowercase plural (`tags`, `categories`, `series`)
-- Menu names: sentence case
-- Template partials: snake_case (`header.html`, `footer.html`)
-
-### Configuration (config.yml)
-
-- YAML format with 2-space indentation
-- Keep baseURL updated for deployment
-- Use Chinese content language (`zh`) as default
+- YAML format, 2-space indentation
+- `baseURL: "https://grav.cn"`, `defaultContentLanguage: "zh"`
+- Theme: `minimo_local` (local theme under `themes/minimo_local/`)
+- Permalinks:
+  - posts: `/:year/:month/:title/index.html` (filename must encode year, e.g. `2023-10-23-ruff-show-preview.md`)
+  - pages: `/:slug` (use `slug` in front matter)
+- Taxonomies: `author`, `category`, `series`, `tag` (`preserveTaxonomyNames: true`)
 - Preserve existing parameter structure when modifying
-
-### Error Handling
-
-- Hugo templates: use `with` or `if` to handle nil values
-- Check `.IsNode`, `.IsPage`, `.Kind` before accessing properties
-- Use `default` function for fallback values: `{{ .Param "author" | default "Jneeee" }}`
-- Always validate front matter before committing
 
 ## Project Structure
 
 ```
-/root/code/jneeee.github.io/
-├── content/           # All markdown content
-│   └── blog/          # Blog posts and pages (2023/, 2022/, page/, etc.)
-├── layouts/           # Custom templates override theme
-│   ├── index.html     # Homepage (custom, minimal)
-│   └── _default/      # List, single, etc. overrides
-├── data/              # Data files (widget config overrides)
-├── static/            # Static assets (images, files)
-├── archetypes/        # Content templates
-├── config.yml         # Hugo configuration
-├── public/            # Generated site (gitignored)
-└── themes/minimo_local/
-    ├── layouts/       # Theme templates
-    ├── assets/        # Source assets (JS, SCSS)
-    └── package.json   # npm scripts for theme assets
+jneeee.github.io/
+├── content/
+│   ├── _index.md
+│   └── blog/
+│       ├── _index.md          # Blog list (excludes content/blog/page/ content)
+│       ├── 2018/ 2020/ 2021/ 2022/ 2023/ 2026/   # Posts by year
+│       └── page/              # Static pages: about, archive, links, search, tags
+├── layouts/                   # Site-level template overrides
+│   ├── index.html             # Minimal homepage
+│   └── _default/list.html     # Blog list
+├── data/config/widgets.toml    # Widget config (overrides theme)
+├── static/                    # css, img, favicon
+├── archetypes/default.md
+├── config.yml
+├── public/                    # Generated site (gitignored, never commit)
+└── themes/minimo_local/        # Vendored theme (do not edit unless necessary)
 ```
 
-### Custom Layouts
+## Content Guidelines
 
-- `layouts/index.html` - Minimal homepage (title + blog link + beian)
-- `layouts/_default/list.html` - Blog list, excludes `content/blog/page/` content
+### Front Matter (YAML)
+
+```yaml
+---
+date: 2023-10-23
+title: Post title (Chinese for Chinese posts)
+author: Jn            # existing posts use "Jn"; keep consistent
+categories: 工作      # Chinese categories for Chinese posts
+tags:
+  - python
+---
+```
+
+- Use ISO 8601 timestamps; simple `YYYY-MM-DD` date is also acceptable (existing posts vary)
+- Use `lastmod` when substantially updating existing content
+- Some posts set `listed: false` to keep them out of listings (e.g. book notes) — follow this pattern for low-value/deprecated posts instead of deleting
+- Use Chinese punctuation (，。！？) for Chinese content; English punctuation for English content
+- New posts go into `content/blog/<year>/`
+
+### Naming
+
+- Content files: `YYYY-MM-DD-kebab-case.md` inside year folders, or kebab-case
+- Taxonomies: lowercase plural
+- Template partials: snake_case (`header.html`)
+
+## Templates
+
+- Site overrides live in `layouts/`; theme templates in `themes/minimo_local/layouts/`
+- Prefer adding overrides under `layouts/` rather than editing the vendored theme
+- Check `.IsNode` / `.IsPage` / `.Kind` before accessing page properties; use `default` for fallbacks
 
 ## Cursor Rules
 
-The `.cursor/rules/hugo.mdc` file contains additional guidelines:
-- Write code consistent with Hugo best practices
-- Avoid over-engineering; keep code concise
+`.cursor/rules/hugo.mdc` applies: write idiomatic Hugo, avoid over-engineering, keep code concise.
 
 ## Git Workflow
 
-1. Create feature branch for content changes
-2. Preview locally with `hugo server`
-3. Commit with descriptive message
-4. Push to trigger GitHub Pages deployment via Actions
-
-## Content Language
-
-- Primary language: Chinese (zh)
-- English content permitted when appropriate
-- Use appropriate language for code comments and documentation
+1. Commit messages follow conventional style (`fix(scope): ...`, `chore(content): ...`)
+2. Do not commit `public/`
+3. Push to `main` triggers GitHub Pages deployment (Hugo 0.128.0 Extended + Dart Sass in CI)
