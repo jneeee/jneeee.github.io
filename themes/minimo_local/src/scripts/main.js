@@ -29,9 +29,10 @@ docReady(() => {
   let hasEmoji = body.classList.contains('has-emoji')
   if (hasEmoji) {
     let entry = body.querySelector('.entry')
-    import(/* webpackChunkName: "twemoji" */ 'twemoji').then(twemoji =>
+    import(/* webpackChunkName: "twemoji" */ 'twemoji').then(module => {
+      const twemoji = module.default || module
       twemoji.parse(entry)
-    )
+    })
   }
 
   let hasSidebar = body.classList.contains('has-sidebar')

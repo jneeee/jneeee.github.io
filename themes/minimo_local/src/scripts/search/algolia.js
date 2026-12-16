@@ -1,4 +1,4 @@
-import algoliasearch from 'algoliasearch/lite'
+import { liteClient } from 'algoliasearch/lite'
 
 import {
   appendResults,
@@ -8,26 +8,32 @@ import {
 
 const { appId, indexName, searchApiKey } = window.algolia
 
-const client = algoliasearch(appId, searchApiKey)
+const client = liteClient(appId, searchApiKey)
 
-const index = client.initIndex(
-  `${indexName}${window.location.pathname.replace('/search/', '')}`
-)
+const indexNameWithPrefix = `${indexName}${window.location.pathname.replace('/search/', '')}`
 
-const doSearch = (term, resultsBlock) => {
+const doSearch = async (term, resultsBlock) => {
   setSearchingIndicator(resultsBlock)
 
   if (!term) {
     appendResults([], resultsBlock)
-  } else {
-    index.search(
-      term,
-      { attributesToRetrieve: ['title', 'href'], hitsPerPage: 10 },
-      (err, content) => {
-        if (err) console.error(err)
-        else appendResults(content.hits, resultsBlock)
-      }
-    )
+    return
+  }
+
+  try {
+    const { results } = await client.search({
+      requests: [
+        {
+          indexName: indexNameWithPrefix,
+          query: term,
+          hitsPerPage: 10,
+          attributesToRetrieve: ['title', 'href']
+        }
+      ]
+    })
+    appendResults(results[0]?.hits || [], resultsBlock)
+  } catch (err) {
+    console.error(err)
   }
 }
 

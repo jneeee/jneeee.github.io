@@ -1,2 +1,4 @@
 public/
 .hugo_build.lock
+node_modules/
+themes/minimo_local/static/assets/**/*.LICENSE.txt
