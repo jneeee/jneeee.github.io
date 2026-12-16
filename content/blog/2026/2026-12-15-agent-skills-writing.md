@@ -1,5 +1,5 @@
 ---
-date: 2026-12-15T10:00:00+00:00
+date: 2026-12-15T10:00:00+08:00
 title: Agent Skills 撰写技巧：告诉模型「做什么」，并解释「为什么」
 author: Jn
 categories: 工作
