@@ -1,9 +1,9 @@
 <script>window.__assets_js_src={{- "assets/js/" | relURL -}}</script>
 
-<script src='{{ print "assets/js/" .Site.Data.assets.main.js | relURL }}'></script>
+<script defer src='{{ print "assets/js/" .Site.Data.assets.main.js | relURL }}'></script>
 
 {{- range .Site.Params.assets.customJS -}}
-  <script src='{{ . | relURL }}'></script>
+  <script defer src='{{ . | relURL }}'></script>
 {{- end -}}
 
 {{ partial "footer/mathjax" . }}

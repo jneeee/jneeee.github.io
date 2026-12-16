@@ -28,7 +28,7 @@
 
   {{- $scriptKey := ( print . "_search" ) -}}
   {{- $scriptName := ( index $.Site.Data.assets $scriptKey ).js -}}
-  <script src='{{ print "assets/js/" $scriptName | relURL }}'></script>
+  <script defer src='{{ print "assets/js/" $scriptName | relURL }}'></script>
 {{- end -}}
 
 {{ partial "footer" . }}

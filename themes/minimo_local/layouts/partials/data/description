@@ -1,11 +1,11 @@
+{{- $desc := "" -}}
 {{- with .Description -}}
-  {{- . -}}
+  {{- $desc = . -}}
 {{- else -}}
   {{- if .IsPage -}}
-    {{- .Summary -}}
+    {{- $desc = .Summary -}}
   {{- else -}}
-    {{- with .Site.Params.info.description -}}
-      {{- . -}}
-    {{- end -}}
+    {{- $desc = .Site.Params.info.description | default "" -}}
   {{- end -}}
 {{- end -}}
+{{- $desc | plainify | htmlUnescape | replaceRE "\\s+" " " | truncate 150 -}}
